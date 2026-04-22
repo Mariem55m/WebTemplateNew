@@ -1,16 +1,16 @@
 import express from "express";
-import dotenv from "dotenv";
+import {getEnv} from "../src/config/env.config.js";
 
 const app=express();
-dotenv.config();
-const PORT = Number(process.env.PORT)||5000;
+
+const Port = getEnv("PORT");
 
 app.get("/",(req,res)=>{
     res.send("Hello World");
 });
 
-app.listen(PORT,()=>{
-    console.log(`Server Is Running http://localhost:${PORT} `)
+app.listen(Port,()=>{
+    console.log(`Server Is Running http://localhost:${Port} `)
     console.log(Number(process.env.PORT));
 })
 
