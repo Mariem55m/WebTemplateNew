@@ -1,30 +1,36 @@
-import {db} from "../db/connection.js";
+import type { ResultSetHeader } from "mysql2";
+import {db} from "../config/db.js";
+import type {tag} from "../models/tag.model.js";
 
 export class TagRepository{
 
-    async GetAllTag(){
-        const [rows] = await db.execute("SELECT *FROM Tags");
-        return rows;
+    static async GetAllTag(){
+        const sql = "SELECT *FROM Tags";
+        const [rows] = await db.execute(sql);
+        return (rows as tag[]).length>0?(rows as tag[]):null;
     }
 
-    async GetTagById(id:number){
-        const [rows] = await db.execute("SELECT *FROM Tags WHERE idTags =?",[id]
+    static async GetTagById(id:number){
+        const sql="SELECT *FROM Tags WHERE idTags =?"
+        const [rows] = await db.execute(sql,[id]
         );
-        return rows;
+        return (rows as tag[]).length>0?(rows as tag[])[0]:null;
+    };
+
+    static async CreateTag(name1:string){
+        const sql=`INSERT INTO Tags (name)VALUES(?)`
+        const [result] = await db.execute(sql ,[name1]);
+        if((result as ResultSetHeader).affectedRows===1){
+            return true;
+        }
+        else{
+            return false;
+        }
     }
 
-    async CreateTag(name1:string){
-        const [result] = await db.execute(
-            `INSERT INTO Tags (name)VALUES(?)`
-            ,[name1]
-        );
-        return result;
-    }
-
-    async DeleteTag(id:number){
-        const [result] = await db.execute(
-            `DELETE INTO Tags WHERE idTags=?`,[id]
-        );
+    static async DeleteTag(id:number){
+        const sql=`DELETE FROM Tags WHERE idTags=?`;
+        const [result] = await db.execute(sql,[id]);
         return result;
     }
 } 

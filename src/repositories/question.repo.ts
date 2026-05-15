@@ -1,37 +1,42 @@
-import {db} from "../db/connection.js";
-
+import {db} from "../config/db.js";
+import type {Question} from "../models/question.model.js";
+import type { ResultSetHeader } from "mysql2";
 export class QuestionsRepository{
     // GETQuestion
-    async GetAllQuestions(){
-        const [rows] = await db.execute("SELECT*FROM Qusetion");
-         return rows;
+    static async GetAllQuestions(){
+        const sql = "SELECT*FROM Qusetion";
+        const [rows] = await db.execute(sql);
+        return (rows as Question[]).length>0?(rows as Question[]):null;
     }
 
     // CreateQuestion
-    async CreateQuestion(
+    static async CreateQuestion(
         title:string,
         content:string,
         User_idUser:number
     ){
-        const [result] = await db.execute(
-            `INSERT INTO Qusetion (title,
-            content,user_id)VALUES(?,?,?)`,
+        const sql=`INSERT INTO Qusetion (title,
+            content,User_idUser)VALUES(?,?,?)`;
+        const [result] = await db.execute(sql,
             [title,content,User_idUser]
         );
-        return result;
+        if((result as ResultSetHeader).affectedRows===1){
+            return true;
+        }
+        else{
+            return false;
+        }
     }
 
-    async GetQuestionById(id:number){
-        const [rows] = await db.execute(
-            `SELECT *FROM Qusetion WHERE idQusetion=?`,[id]
-        );
-        return rows;
+    static async GetQuestionById(id:number){
+        const sql =  `SELECT *FROM Qusetion WHERE idQusetion=?`;
+        const [rows] = await db.execute(sql,[id]);
+        return (rows as Question[]).length>0?(rows as Question[])[0]:null;
     }
 
-    async DeletQuestion(id:number){
-        const [result] = await db.execute(
-            `DELETE FROM Qusetion WHERE idQusetion=?`,[id]
-        );
+    static async DeleteQuestion(id:number){
+        const sql = `DELETE FROM Qusetion WHERE idQusetion=?`;
+        const [result] = await db.execute(sql,[id]);
         return result;
     }
 }

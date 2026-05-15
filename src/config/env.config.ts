@@ -1,12 +1,10 @@
 import dotenv from "dotenv";
 dotenv.config();
-export const getEnv=(key:string):string=>{
-    const result = process.env[key];
-    if(!result){
-        if(key==="PORT") return "5000";
-        throw new Error(`Environment Variable${key} is Missing`);
-    }
-    return result;
+export const env={
+    port:Number(process.env.PORT??""),
+    host_db:process.env.mysql_host??"",
+    user_db:process.env.mysql_user??"",
+    password_db:process.env.mysql_password??"",
+    database_db:process.env.mysql_database??"",
+    access_token:process.env.access_token??""
 };
-
-
